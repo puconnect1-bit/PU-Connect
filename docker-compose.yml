@@ -2,6 +2,11 @@ services:
   redis:
     image: redis:7-alpine
     restart: always
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
 
   web:
     build: .
@@ -13,10 +18,17 @@ services:
     environment:
       - DATA_DIR=/var/data
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
     restart: always
     expose:
       - "8000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 
   nginx:
     image: nginx:1.25-alpine
@@ -29,8 +41,14 @@ services:
       - certbot_www:/var/www/certbot:ro
       - certbot_conf:/etc/letsencrypt:ro
     depends_on:
-      - web
+      web:
+        condition: service_healthy
     restart: always
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost/health/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   certbot:
     image: certbot/certbot:latest

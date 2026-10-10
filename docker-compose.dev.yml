@@ -1,8 +1,35 @@
 services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
   web:
+    build: .
     volumes:
       - .:/app
       - static_volume:/app/staticfiles
       - sqlite_data:/var/data
     environment:
       - DEBUG=True
+      - DATA_DIR=/var/data
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  static_volume:
+  sqlite_data:

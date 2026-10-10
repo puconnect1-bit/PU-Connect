@@ -1,11 +1,65 @@
+# Database
 db.sqlite3
+*.db
+*.sqlite3
+
+# Python cache
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-*.db        
-.aider*
+
+# Environment & secrets
 .env
+.env.local
+.env.production
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Django
+staticfiles/
+media/
+staticfiles_collected/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor/temp files
+.aider*
 .claude/
 Pipfile.lock
 task_progress.md
+new.py
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# Test coverage
+.coverage
+htmlcov/
+.tox/
+.pytest_cache/
+
+# Type checking
+.mypy_cache/
+.dmypy.json

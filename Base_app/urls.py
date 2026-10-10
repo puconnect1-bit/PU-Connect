@@ -40,4 +40,7 @@ urlpatterns = [
     path('api/boost/initiate/', views.initiate_boost_payment, name='initiate_boost_payment'),
     path('api/boost/callback/', views.paystack_callback, name='paystack_callback'),
     path('api/boost/webhook/', views.paystack_webhook, name='paystack_webhook'),
+
+    # Health check for load balancers
+    path('health/', views.health_check, name='health_check'),
 ]

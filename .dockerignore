@@ -1,18 +1,74 @@
+# Git
 .git
+.gitignore
+
+# Python cache
 __pycache__
 *.pyc
 *.pyo
 *.pyd
+
+# Database
+*.db
+*.sqlite3
 .db.sqlite3
 db.sqlite3
+
+# Environment & secrets
 .env
-.venv
-env/
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
 venv/
-pip-log.txt
-pip-delete-this-directory.txt
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Django
 staticfiles/
 media/
+staticfiles_collected/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Logs
 *.log
-.vscode/
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor/temp files
+.aider*
+.claude/
+Pipfile.lock
+task_progress.md
 new.py
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# Test coverage
+.coverage
+htmlcov/
+.tox/
+.pytest_cache/
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+
+# Pip cache
+pip-log.txt
+pip-delete-this-directory.txt

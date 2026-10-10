@@ -1147,3 +1147,57 @@ def admin_api_verification_action(request, verification_id):
 def serve_offline(request):
     """Offline fallback page served by the service worker."""
     return render(request, 'base/offline.html')
+
+
+def health_check(request):
+    """
+    Health check endpoint for load balancers and monitoring.
+    Returns 200 OK with basic system status.
+    """
+    from django.db import connection
+    from django.core.cache import cache
+    import time
+    
+    # Check database connectivity
+    db_healthy = False
+    db_latency_ms = None
+    try:
+        start = time.time()
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        db_latency_ms = round((time.time() - start) * 1000, 2)
+        db_healthy = True
+    except Exception:
+        pass
+    
+    # Check Redis connectivity (if configured)
+    redis_healthy = None
+    redis_latency_ms = None
+    try:
+        import redis
+        from django.conf import settings
+        redis_url = getattr(settings, 'REDIS_URL', '')
+        if redis_url:
+            start = time.time()
+            r = redis.from_url(redis_url, socket_connect_timeout=2, socket_timeout=2)
+            r.ping()
+            redis_latency_ms = round((time.time() - start) * 1000, 2)
+            redis_healthy = True
+        else:
+            redis_healthy = "not_configured"
+    except Exception:
+        redis_healthy = False
+    
+    healthy = db_healthy and (redis_healthy is not False)
+    
+    return JsonResponse({
+        'status': 'healthy' if healthy else 'unhealthy',
+        'database': {
+            'healthy': db_healthy,
+            'latency_ms': db_latency_ms,
+        },
+        'redis': {
+            'healthy': redis_healthy,
+            'latency_ms': redis_latency_ms,
+        },
+    }, status=200 if healthy else 503)
