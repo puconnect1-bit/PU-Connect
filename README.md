@@ -2,6 +2,17 @@
 
 A campus commerce platform for university students to buy, sell, and trade safely within their campus community. Features real-time chat, listing management, and a mobile-first UI.
 
+## Migration status
+
+The Django application remains the current production app. A separate Next.js
+and TypeScript app is being built in `web/` for eventual deployment to Vercel;
+set the Vercel project root directory to `web`.
+
+The new app will use Turso as its live database. The existing SQLite database
+has not been imported or modified, and Cloudflare R2 remains the media store
+and private backup location during migration. Do not switch production traffic
+until data import and feature verification are complete.
+
 ## Tech Stack
 
 - **Backend**: Django 5.0, Django Channels (ASGI), Daphne
@@ -18,6 +29,9 @@ A campus commerce platform for university students to buy, sell, and trade safel
 | `default` | `global.db` | All data (listings, profiles, categories, auth, sessions, messages, conversations, notifications, push subscriptions) |
 
 Routing is handled by `pu_mp/router.py` — all apps route to the default database.
+Although Django settings still define a legacy `user_db` (`user.db`), the
+router sends application queries and migrations to `default`; the R2 database
+sync currently backs up only `global.db`.
 
 ## Local Development
 
